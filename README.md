@@ -78,7 +78,6 @@ cv_ingestion/newCVs/
 ```
 
 These can be parsed to create a master profile of all potential CV info that wil lbe drawn upon dependent upon the job listing.
-```
 
 ---
 
