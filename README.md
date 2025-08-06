@@ -1,4 +1,3 @@
-```markdown
 # Jobberwacky – Automated Job Application Assistant 🤖📄
 
 Jobberwacky is an LLM-powered tool that automates the job application process by analyzing job listings, generating tailored resumes and cover letters, finding hiring contacts, prefilling forms, and orchestrating follow up emails by discovering contacts, composing, and drafting emails to your gmail..
@@ -27,12 +26,6 @@ This is a rough partially vibe coded mess. I have no intention of cleaning it up
 - Chrome browser
 - ChromeDriver (automatically managed via `webdriver_manager`)
 - Environment file (`.env`) with your API keys and secrets
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
 
 ---
 
