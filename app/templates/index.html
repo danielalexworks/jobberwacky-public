@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Jobber Wacky</title>
+  <style>
+    #loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    nav a{
+      margin:10px;
+    }
+  </style>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a href='/'>home</a>
+    <a href='dashboard'>dashboard</a>
+    <a href='authorize' class='auth'>log in with google</a>
+  </nav>
+  <h1>JobberWacky</h1>
+
+
+  <h1>Search Jobs</h1>
+  <form method="POST">
+    <input type="text" name="keyword" placeholder="Search term" required>
+    <button type="submit">Search</button>
+  </form>
+
+  <div id="loading">
+    <p>Searching...</p>
+    <img src="{{ url_for('static', filename='loader.gif') }}" alt="Loading" width="100">
+  </div>
+
+  <ul>
+    {% for job in jobs %}
+      <li>
+        <button class="submit-job"
+                data-title="{{ job.title }}"
+                data-company="{{ job.company }}"
+                data-url="{{ job.url }}">
+          {{ job.title }} @ {{ job.company }} – Generate Docs
+        </button><br />
+        <a target ='_blank' href="{{ job.url }}">{{ job.url }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <h1>manual form</h1>
+  <!-- Manual job URL submission -->
+  <form id="manual-job-form">
+    title<input type="text" name="title"><br />
+    co<input type="text" name="company"><br />
+    url<input type="text" name="url"><br />
+    auto form<input type="checkbox" name="autoform"><br />
+    extra cv prompt notes<textarea name="extracv" class="extra"></textarea><br />
+    extra cl prompt notes<textarea name="extracl" class="extra"></textarea><br />
+    <button type="submit">SUBMIT URL OF SPECIFIC JOB POST</button>
+  </form>
+
+  <h1>tottaly manual form</h1>
+  <!-- Manual job URL submission -->
+  <form id="totally-manual-job-form">
+    title<input type="text" name="title"><br />
+    co<input type="text" name="company"><br />
+    url<input type="text" name="url"><br />
+    job listing<textarea name="joblisting" class="extra"></textarea><br />
+    extra cv prompt notes<textarea name="extracv" class="extra"></textarea><br />
+    extra cl prompt notes<textarea name="extracl" class="extra"></textarea><br />
+    <button type="submit">SUBMIT DETAILS OF JOB POST</button>
+  </form>
+
+
+
+  <h1>Process new writing Samples</h1>
+  <form method="POST" action="{{ url_for('main.digest_samples') }}">
+    <button type="submit">📝 Digest Writing Samples</button>
+  </form>
+
+  <h1>Process new cvs</h1>
+  <form method="POST" action="{{ url_for('main.digest_cvs') }}">
+    <button type="submit">📝 Digest New CVs</button>
+  </form>
+
+  <script>
+    $("#totally-manual-job-form").on("submit", function(e) {
+      e.preventDefault();
+      $("#loading").show();
+      $.ajax({
+        url: "{{ url_for('main.generate_docs') }}",
+        type: "POST",
+        data: $(this).serialize(),
+        success: function() {
+          alert("Submitted manual job.");
+        },
+        complete: function() {
+          $("#loading").hide();
+        }
+      });
+    });
+
+    $("#manual-job-form").on("submit", function(e) {
+      e.preventDefault();
+      $("#loading").show();
+      $.ajax({
+        url: "{{ url_for('main.generate_docs') }}",
+        type: "POST",
+        data: $(this).serialize(),
+        success: function() {
+          alert("Submitted manual job.");
+        },
+        complete: function() {
+          $("#loading").hide();
+        }
+      });
+    });
+
+    $(".submit-job").on("click", function() {
+      $("#loading").show();
+      const extras = {};
+      $(".extra").each(function() {
+        extras[$(this).attr("name")] = $(this).val();
+      });
+
+      const payload = {
+        title: $(this).data("title"),
+        company: $(this).data("company"),
+        url: $(this).data("url"),
+        ...extras
+      };
+
+      $.ajax({
+        url: "{{ url_for('main.generate_docs') }}",
+        type: "POST",
+        data: payload,
+        success: function() {
+          alert("Submitted job.");
+        },
+        complete: function() {
+          $("#loading").hide();
+        }
+      });
+    });
+
+    $(document).ready(function(){
+      $.ajax({
+        url: "{{ url_for('main.session_state') }}",
+        type: "GET",
+        success: function(d) {
+            if(d == "true"){
+              $('.auth').css('display','none');
+            }
+        },
+        complete: function() {
+          
+        }
+      });
+    })
+  </script>
+</body>
+</html>
